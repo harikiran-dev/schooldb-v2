@@ -1,8 +1,8 @@
 # SchoolDB — RBAC & Privacy Upgrade Implementation Progress
 
 **Last Updated:** 2027-01-02  
-**Current Active Phase:** Phases 1–7 implemented in local working tree; local validation pass verified (761/761 unit tests, `validate`, `typecheck`, `lint`, `build` all exit 0). External pre-production gates (staging migration dry run, gateway sandbox, Clerk HTTP E2E, Android test suite) remain pending before production approval.  
-**Production Safety Status:** Zero production DB mutations, zero Neon/Clerk production changes, zero key rotations, zero commits/pushes, zero Vercel deploys. Pre-existing uncommitted `android/.version-code` preserved untouched. Full Phase 3 checkpoint archive (tracked + untracked files) saved at `/tmp/schooldb-phase3-checkpoint.tar.gz` alongside `/tmp/schooldb-phase2-phase3-backup.tar.gz` and `/tmp/schooldb-phase2-checkpoint.patch`.
+**Current Active Phase:** Phases 1–7 implemented on PR #123; automated CI passed after dependency fix `8dee4e1f`. Isolated release checks freshly verified 761 web tests, 56 SchoolDB Android tests, 13 Support Android tests, Android lint/debug builds, historical migration upgrades, 134-migration deploy/replay, backup/restore and zero schema drift. Hosted staging, Cashfree sandbox, Clerk sign-in E2E and device acceptance remain pending. See [PR #123 verification report](PR123_STAGING_CHECKS.md).
+**Production Safety Status:** This verification session made zero production DB mutations, zero Neon/Clerk configuration changes, zero key rotations and zero deployments. Android version files were unchanged. The screenshot supplied for live testing is labelled Production / Current and was excluded from mutation tests. The earlier dependency fix was committed and pushed to PR #123; no changes from this verification session were pushed. Historical checkpoint references below are records of earlier phases, not current backups for deployment.
 
 ---
 
