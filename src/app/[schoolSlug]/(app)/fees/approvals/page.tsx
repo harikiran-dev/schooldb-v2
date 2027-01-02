@@ -65,13 +65,15 @@ export default async function FinancialApprovalsPage({
                 Expenses
               </Link>
             </Button>
-            <Button asChild variant="outline" size="sm" className="rounded-xl">
-              <Link href={`/${schoolSlug}/audit-logs`}>
-                <ShieldCheck className="size-4" />
-                Audit trail
-                <ArrowRight className="size-3.5" />
-              </Link>
-            </Button>
+            {actor.role === "SCHOOL_ADMIN" && (
+              <Button asChild variant="outline" size="sm" className="rounded-xl">
+                <Link href={`/${schoolSlug}/audit-logs`}>
+                  <ShieldCheck className="size-4" />
+                  Audit trail
+                  <ArrowRight className="size-3.5" />
+                </Link>
+              </Button>
+            )}
           </div>
         }
       />

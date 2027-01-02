@@ -11,6 +11,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -79,6 +80,7 @@ export function ApprovalInbox({
   canApprove: boolean;
   initialRequests: Entry[];
 }) {
+  const router = useRouter();
   const [requests, setRequests] = useState<Entry[]>(initialRequests);
   const [busy, setBusy] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -107,6 +109,7 @@ export function ApprovalInbox({
           }),
         ),
       );
+      router.refresh();
     } finally {
       setRefreshing(false);
     }
@@ -130,7 +133,11 @@ export function ApprovalInbox({
         body: JSON.stringify({ decision }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.message || "Decision failed.");
+      if (!response.ok) {
+        // Another reviewer may have completed the request in a different tab.
+        if (response.status === 409) await load();
+        throw new Error(result.message || "Decision failed.");
+      }
       toast.success("Decision recorded.");
       await load();
     } catch (error) {
