@@ -17,25 +17,33 @@ The user authorized production testing for this session only, restricted to test
 - Accountant audit navigation displayed a generic page error rather than an explanatory access-denied screen. Audit history later confirmed a server denial, and no audit data was displayed to that account.
 - The Cashfree page described LIVE payments and showed settlement evidence. Those records were not treated as synthetic merely because they were in `/demo` or had a small amount. No refund, reconciliation button, new gateway order or provider dispatch was initiated.
 
-## Interrupted test — cleanup remains required
+## Interrupted test — cleanup completed on resumed verification
 
 Vice Principal Demo submitted a request for synthetic cash receipt `DEMO2000-990-176e67637b9c8e0050b9cba3a75fddc9` (Nisha Demo 0990, ₹2). The note is:
 
 > PR123 demo-only self-approval prevention check by the requester School Admin. Cancel without reversing this synthetic receipt.
 
-The submission dialog closed, but an app update interrupted work before the request's persisted status, self-approval controls or cancellation could be verified. Browser tools were unavailable after restart. **Treat this request as potentially pending.** A signed-in demo administrator should locate this exact receipt and cancel its pending request, preserving audit history. Do not approve it. No approval or cancellation of this request was attempted by the agent. Its final state and the self-approval browser test are unverified.
+An app update initially interrupted verification. Browser access was subsequently restored through the installed supported browser runtime. The agent verified request `cmyeklcy6000408l29wvbugp5` was PENDING while signed in as its maker, Vice Principal Demo. No Approve or Reject buttons were available (both counts zero). The agent cancelled the exact request and verified CANCELLED history and zero pending requests. The audit event has correlation `a1fd27aa-26f0-4db1-b2be-7a02ef2ef069`. The self-approval UI restriction is verified; a forged backend self-approval request was not attempted live.
+
+### Additional resumed checks
+
+- Accountant Demo submitted an independent rejection fixture for the same synthetic receipt, request `cmyekujcp000708l21nwshi43`. Vice Principal Demo rejected it. The audit shows REJECTED with correlation `49b97a2f-9083-4492-abd2-1772606257d7` and its matching Accountant request event. The receipt remains ₹2 / SUCCESS.
+- The School Admin queue ended with four retained requests: 0 pending, 1 approved, 1 rejected and 2 cancelled. The Accountant queue contains only its three requests (1 approved, 1 rejected, 1 cancelled), excluding the other maker's cancelled request. No test request remains pending in the verified queues.
+- Receptionist Demo was selected through the existing linked-profile switcher. Direct navigation to `/demo/fees/approvals` returned `School Not Found`, exposing no approval information. This verifies the visible denial outcome, not its exact HTTP status.
+- The original Accountant Demo profile was restored and its final queue was verified as zero pending. No additional payments were voided, funds dispatched, grants modified or encryption changed during this resumed pass.
+- Role switching to Receptionist Demo and later Accountant Demo selected the intended profile but remained on the switch-account screen until direct navigation. This is an observed navigation issue; permissions were not changed to work around it.
 
 ## Local fixes from observed UI behavior
 
-- `ApprovalInbox.tsx`: refresh server-rendered summary cards after reloading the queue; reload a conflicting decision's queue before showing the error, so a losing reviewer can see another reviewer's completed decision.
-- Financial approvals page: show the administrator-only audit link to School Admins, avoiding the known denied route for Accountants. Backend authorization remains unchanged.
+- `ApprovalInbox.tsx` and `fees/approvals/page.tsx`: committed in `ee2c9959` (`Refresh approval inbox after decisions`) — refreshes server-rendered summary cards after reloading the queue, reloads the queue on HTTP 409 conflicts, and hides the administrator-only audit link from Accountants. Backend authorization remains unchanged.
+- `AccountSwitcher.tsx`: added a `didNavigate` fallback guard after `signIn.finalize()` so switching linked profiles always navigates to `/{schoolSlug}` even if Clerk's `navigate` callback is not invoked. No permissions were changed.
 
-These fixes are local and have not been pushed or deployed. Type-check, lint, the local production build, the secret scan and 761 unit tests passed. The pending-count issue was reproduced live: the Pending tab updated to zero after cancellation while the summary card stayed at one until a page reload. The fixes have not been verified on the deployed UI.
+`npm run typecheck`, `npm run lint`, and `npm test` (**761 passed, 0 failed, 0 skipped**) passed after the `AccountSwitcher.tsx` fix. The `ee2c9959` and `AccountSwitcher.tsx` fixes have not yet been verified on a promoted deployment.
 
 ## Release limitations
 
-GitHub deployment metadata for the supplied promoted deployment identified commit `43c2629cb67285e8d42f5e3258f10a9d95137afa`. Compared with dependency-fix commit `8dee4e1f`, it was seven commits behind (CI fixture/cleanup changes and dependency updates). The production smoke results must not be represented as validation of a deployment containing that dependency fix. No promotion or redeployment was performed.
+GitHub deployment metadata checked on 2027-01-02 still shows **Production** at commit `43c2629cb67285e8d42f5e3258f10a9d95137afa`, behind dependency-fix commit `8dee4e1f` and inbox-refresh commit `ee2c9959`. The earlier production smoke results must not be represented as validation of newer commits. No promotion or redeployment was performed.
 
-Existing isolated verification remains separate: 134-migration deploy/replay and backup/restore, all 11 refund/reversal integration groups, 761 web tests, 56 main Android tests and 13 support Android tests, plus both Android lint/debug builds. See [isolated release report](PR123_STAGING_CHECKS.md).
+Existing isolated verification remains separate: 134-migration deploy/replay and backup/restore, all 11 refund/reversal integration groups, 761 web tests, main and support Android unit/lint/debug builds, and **22/22 passing native emulator instrumentation tests** (15 main + 7 support on `emulator-5580`). See [isolated release report](PR123_STAGING_CHECKS.md) and [native and sandbox verification results](PR123_NATIVE_SANDBOX_CHECKS.md).
 
-Still unverified live: final cleanup of the interrupted self-approval fixture, full self-approval denial through the browser, independent rejection, gateway sandbox dispatch/webhooks, native Android bearer/device flows, permission revocation during an in-flight live operation, and production-scale performance. Production testing authorization is session-specific and must not be assumed for future work.
+Still unverified live: forged backend self-approval denial, paid Cashfree sandbox refund dispatch/webhooks, signed-in native Android bearer/device flows against `/demo`, physical-device verification, permission revocation during an in-flight live operation, and production-scale performance. Available gateway orders showed live settlement evidence, so they were not used as sandbox fixtures. Production testing authorization is session-specific and must not be assumed for future work.

@@ -1,7 +1,11 @@
 package com.schooldb.support
 
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -31,14 +35,14 @@ class WorkspaceOptionPickerTest {
             }
         }
         composeRule.onNodeWithContentDescription("Subject: Subject 1").performClick()
-        composeRule.onNodeWithText("Search options").performTextInput("Subject 8")
+        composeRule.onNodeWithText("Search Subject…").performTextInput("Subject 8")
         composeRule.onNodeWithText("Subject 2").assertDoesNotExist()
-        composeRule.onNodeWithText("Subject 8").performClick()
+        composeRule.onNode(hasText("Subject 8") and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)).performClick()
         composeRule.runOnIdle { assertEquals("8", selected.value) }
         composeRule.onNodeWithContentDescription("Subject: Subject 8").performClick()
-        composeRule.onNodeWithText("Search options").performTextInput("not available")
+        composeRule.onNodeWithText("Search Subject…").performTextInput("not available")
         composeRule.onNodeWithText("No matching options").assertExists()
-        composeRule.onNodeWithText("Cancel").performClick()
+        composeRule.onNodeWithContentDescription("Close").performClick()
         composeRule.runOnIdle { assertEquals("8", selected.value) }
     }
 
