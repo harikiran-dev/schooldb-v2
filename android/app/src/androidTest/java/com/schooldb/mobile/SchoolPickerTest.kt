@@ -31,7 +31,7 @@ class SchoolPickerTest {
                 )
             }
         }
-        composeRule.onNodeWithText("School name").performTextInput("North")
+        composeRule.onNodeWithText("Enter school name or code…").performTextInput("North")
         composeRule.waitUntil(timeoutMillis = 5_000) {
             composeRule.onAllNodesWithText("North Public School").fetchSemanticsNodes().isNotEmpty()
         }

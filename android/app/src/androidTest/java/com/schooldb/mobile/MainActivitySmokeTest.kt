@@ -36,12 +36,13 @@ class MainActivitySmokeTest {
 
     @Test
     fun firstSignInShowsSchoolSelectionBeforeAuthentication() {
-        composeRule.onNodeWithText("Continue with Google").assertDoesNotExist()
+        composeRule.onNodeWithText("Continue with Google").assertExists()
         composeRule.onNodeWithText("Send WhatsApp code").assertDoesNotExist()
-        composeRule.onNodeWithText("Sign in with email OTP").assertDoesNotExist()
         composeRule.onNodeWithText("School code").assertDoesNotExist()
-        composeRule.onNodeWithText("Find your school").performClick()
-        composeRule.onNodeWithText("School name").assertExists()
+        composeRule.onNodeWithText("WhatsApp code").performScrollTo().performClick()
+        composeRule.onNodeWithText("Send WhatsApp code").assertDoesNotExist()
+        composeRule.onNodeWithText("Find your school").performScrollTo().performClick()
+        composeRule.onNodeWithText("Enter school name or code…").assertExists()
     }
 
     @Test
@@ -63,10 +64,10 @@ class MainActivitySmokeTest {
             assertEquals("remembered-school", AppPreferences.state.value.lastSchoolCode)
             composeRule.onNodeWithText("Remembered School").assertExists()
             composeRule.onNodeWithText("Continue with Google").assertExists()
-            composeRule.onNodeWithText("Sign in with WhatsApp OTP").performScrollTo().performClick()
+            composeRule.onNodeWithText("WhatsApp code").performScrollTo().performClick()
             composeRule.onNodeWithText("Send WhatsApp code").assertExists()
-            composeRule.onNodeWithText("Hide WhatsApp OTP").performScrollTo().performClick()
-            composeRule.onNodeWithText("Sign in with email OTP").performScrollTo().performClick()
+            composeRule.onNodeWithText("WhatsApp code").performScrollTo().performClick()
+            composeRule.onNodeWithText("Email code").performScrollTo().performClick()
             composeRule.onNodeWithText("Sign in with email").assertExists()
             composeRule.onNodeWithText("Remembered School").assertExists()
             composeRule.onNodeWithText("School code").assertDoesNotExist()

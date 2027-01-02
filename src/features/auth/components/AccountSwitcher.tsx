@@ -145,6 +145,7 @@ export function AccountSwitcher({
       if (signIn.status !== "complete") {
         throw new Error("Account switch could not be completed.");
       }
+      let didNavigate = false;
       const finalizeResult = await signIn.finalize({
         navigate: async ({ decorateUrl }) => {
           if (result.data.switchProof) {
@@ -160,10 +161,14 @@ export function AccountSwitcher({
               throw error;
             }
           }
+          didNavigate = true;
           window.location.assign(decorateUrl(`/${schoolSlug}`));
         },
       });
       if (finalizeResult.error) throw finalizeResult.error;
+      if (!didNavigate) {
+        await navigateToPortal();
+      }
     } catch (switchError) {
       setError(
         switchError instanceof Error
